@@ -1,0 +1,168 @@
+<odoo>
+   <record id="bank_application" model="website.menu">
+        <field name="name">Bank Application </field>
+        <field name="url">/bank-application</field>
+        <field name="parent_id" ref="website.main_menu"/>
+        <field name="sequence" type="int">80</field>
+    </record>
+
+    <template id="bank_application_template" name="Bank Application Form" >
+        <t t-call="website.layout">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/bank-application"><i class="fa fa-home"/></a></li>
+                </ol>
+            </nav>
+            
+            <div class="container mt-5 mb-5">
+                <h2>Account opening Form</h2>
+                <form action="/bank-application-form/submit" method="post" novalidate="novalidate">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" name="name" required="1" class="form-control"/>
+                    </div>
+                    <div class="form-group">
+                        <label>PAN Number</label>
+                        <input type="text" name="pan_number" required="1" class="form-control"
+                               pattern="[A-Z]{5}[0-9]{4}[A-Z]{1}"
+                               title="PAN must be 5 uppercase letters, 4 digits, and 1 uppercase letter (e.g. ABCDE1234F)"
+                               t-att-value="form_data.get('pan_number') if form_data else ''"/>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Aadhaar Number</label>
+                        <input type="text" name="aadhaar_number" required="1" class="form-control"
+                               pattern="[0-9]{12}"
+                               title="Aadhaar must be exactly 12 digits"
+                               t-att-value="form_data.get('aadhaar_number') if form_data else ''"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" required="1" class="form-control"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Mobile</label>
+                        <input type="text" name="mobile" required="1" class="form-control"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Upload ID Proof</label>
+                        <input type="file" name="id_proof_photo" class="form-control"/>
+                    </div>
+
+                    <field name="live_photo" widget="image" class="oe_avatar"/>
+                    <!-- Live Photo Capture -->
+                    <div class="form-group">
+                        <label>Capture Live Photo</label><br/>
+                        <video id="camera" autoplay="autoplay" playsinline="playsinline" width="320" height="240" style="border: 1px solid #ccc;"></video><br/>
+                        <button type="button" class="btn btn-secondary mt-2" onclick="capturePhoto()">Capture Photo</button>
+                        <canvas id="canvas" width="320" height="240" style="display: none;"></canvas>
+                        <input type="hidden" name="live_photo" id="live_photo"/>
+                    </div>
+
+                   
+
+                    <div class="form-check">
+                        <input type="checkbox" name="e_sign" class="form-check-input"/>
+                        <label class="form-check-label">I have e-signed this form</label>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Initial Fund Amount</label>
+                        <input type="number" name="initial_fund_amount" class="form-control"/>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Nominee Name</label>
+                        <input type="text" name="nominee_name" class="form-control"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Nominee Relation</label>
+                        <input type="text" name="nominee_relation" class="form-control"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Deposit Type</label>
+                        <select name="deposit_type" class="form-control">
+                            <option value="fixed">Fixed Deposit</option>
+                            <option value="recurring">Recurring Deposit</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Account Operation</label>
+                        <select name="account_operation" class="form-control">
+                            <option value="single">Single</option>
+                            <option value="joint">Joint</option>
+                        </select>
+                    </div>
+                    <div class="form-check">
+                        <input type="checkbox" name="terms_accepted" class="form-check-input" required="1"/>
+                        <label class="form-check-label">I accept the Terms and Conditions</label>
+                    </div>
+                    <br/>
+                    <button type="submit" class="btn btn-primary">Submit</button>
+                    <script>
+                        document.addEventListener("DOMContentLoaded", function () {
+                            const form = document.querySelector('form');
+                            form.addEventListener('submit', function (e) {
+                                if (!form.checkValidity()) {
+                                    e.preventDefault(); // Stop submission
+                                    form.classList.add('was-validated');
+                                }
+                            });
+                        });
+                    </script>
+
+                </form>
+            </div>
+            <script>
+                let video = null;
+                let stream = null;
+
+                document.addEventListener("DOMContentLoaded", async function () {
+                    video = document.getElementById("camera");
+                    try {
+                        stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                        video.srcObject = stream;
+                    } catch (err) {
+                        console.error("Camera access error:", err);
+                        alert("Unable to access camera.");
+                    }
+                });
+
+                function capturePhoto() {
+                    if (!video || video.readyState !== 4) {
+                        alert("Camera not ready. Please wait a moment.");
+                        return;
+                    }
+
+                    const canvas = document.getElementById("canvas");
+                    const context = canvas.getContext("2d");
+
+                    try {
+                        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                        const dataURL = canvas.toDataURL("image/png");
+                        document.getElementById("live_photo").value = dataURL;
+                        alert("Photo captured successfully.");
+                    } catch (err) {
+                        console.error("Capture error:", err);
+                        alert("Error capturing photo.");
+                    }
+                }
+            </script>
+        </t>
+    </template>
+
+    <template id="kyc_thank_you" name="Bank Application Form">
+        <t t-call="website.layout">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/bank-application"><i class="fa fa-home"/></a></li>
+                </ol>
+            </nav>
+            <div class="container mt-5 mb-5 text-center">
+                <h2>Thank You for Submitting Your Application!</h2>
+                <p>We will verify your details and contact you shortly.</p>
+            </div>
+        </t>
+    
+    </template>
+</odoo>

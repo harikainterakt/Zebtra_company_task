@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_bank_application,bank.application,model_bank_application,,1,1,1,1
+access_bank_application_form,bank.application.form,model_bank_application_form,,1,1,1,1
